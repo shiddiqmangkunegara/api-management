@@ -19,9 +19,12 @@ class MahasiswaController extends Controller
 
         $nim = $validated['nim'];
 
+        // $nim='03041282631056';
+
         // Ambil data mahasiswa dari database
         $mahasiswa = DB::connection('pdunsri')->table('list_riwayat_pendidikan_mahasiswa as riwayat')
                 ->leftJoin('program_studi as prodi', 'riwayat.id_prodi', '=', 'prodi.id_prodi')
+                ->leftJoin('biodata_mahasiswa as biodata', 'riwayat.id_mahasiswa', '=', 'biodata.id_mahasiswa')
                 ->where('riwayat.nim', $nim)
                 ->select(
                 'riwayat.nim as nim',
@@ -29,12 +32,16 @@ class MahasiswaController extends Controller
                 'riwayat.id_prodi as id_prodi',
                 'prodi.nama_program_studi as nama_program_studi',
                 'prodi.nama_jenjang_pendidikan as nama_jenjang_pendidikan',
-                DB::raw('LEFT(riwayat.id_periode_masuk, 4) as angkatan')
+                DB::raw('LEFT(riwayat.id_periode_masuk, 4) as angkatan'),
+                'biodata.nik as nik','biodata.email as email'
+                // ,'biodata.no_hp as no_hp','biodata.tempat_lahir as tempat_lahir','biodata.tanggal_lahir as tanggal_lahir',
                 // DB::raw("COALESCE(riwayat.keterangan_keluar, 'Aktif') as status_mahasiswa")
                 )
                 ->orderBy('riwayat.id_periode_masuk', 'desc')
                 ->first();
 
+        // dd($mahasiswa);
+        
         if (!$mahasiswa) {
             return response()->json([
                 'status' => 404,
